@@ -36,7 +36,7 @@ The 35 scenarios are grouped into five categories of seven: School and Work Coll
 | Scenarios | `/scenarios` | Five category lists, search by title, "Create a Scenario" button |
 | Work on Scenario | `/scenarios/:slug` | Scenario, Options A–D, save a reflection |
 | Create a Scenario | `/scenarios/create` | A user adds their own scenario |
-| User Dashboard | `/user-dashboard` | Recent reflections as Result Cards |
+| User Dashboard | `/user-dashboard` | The user's recent reflections and scenarios, shown by the MyActivity component |
 | Community Discussions | `/community-discussions` | Anonymous perspectives on scenarios shared with the community |
 
 The draft pages Community and User Accounts were removed (December 17).
@@ -62,7 +62,8 @@ The draft pages Community and User Accounts were removed (December 17).
 ### Access rules
 
 - Guests can read any scenario and see a stored sample AI suggestion.
-- Guests cannot write in Option D or save a reflection; they are invited to create an account.
+- Guests cannot choose A or B, write in Option D or save a reflection; they are invited to create an account.
+- Guests cannot open User Profile, User Dashboard, Create a Scenario or Community Discussions; these pages ask them to sign in or create an account.
 - Users can save reflections, which appear on their own dashboard.
 - Users get three live AI suggestions a day. The count is kept in the browser and shown as "2 more AI suggestions for today · resets tomorrow".
 
@@ -87,8 +88,7 @@ Code components read and write Convex directly:
 | `ai:suggestPerspective` (action) | AIOptionC component | Calls the AI model with the scenario's title, description, question and the suggestions already shown; returns a perspective, a refusal or an error |
 | `reflections:listMine`, `scenarios:listMine`, `perspectives:listMine` (queries) | MyActivity component (User Dashboard) | Lists the user's own records, by email |
 | `profile:getMine` (query) | ProfileLoader component | Fills the User Profile with saved choices |
-| `scenarios:create` (mutation) | LiveScenarios component | Adds a shared scenario |
-| `scenarios:listShared` (query) | ScenarioFeed and LiveScenarios components (Community Discussions) | Lists scenarios shared with the community, live |
+| `scenarios:listShared` (query) | ScenarioFeed component (Community Discussions) | Lists scenarios shared with the community, live |
 | `perspectives:list` (query), `perspectives:add` (mutation) | ScenarioFeed component (Community Discussions) | Shows the perspectives on each shared scenario, and saves a new one when a user writes in "Write your perspective"; only users can add |
 
 ### Convex tables
