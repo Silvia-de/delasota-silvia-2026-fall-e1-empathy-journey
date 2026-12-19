@@ -19,7 +19,7 @@ There are three layers, and each kind of content lives in one of them:
 
 | Layer | What lives there |
 |---|---|
-| Framer CMS (content written in advance) | Scenarios (35), Reflection Questions (35), Perspective Answers A and B (56, for the first 28 scenarios; the 7 Self-Empathy scenarios still need theirs), sample AI suggestions shown to guests, sample Community posts |
+| Framer CMS (content written in advance) | Scenarios (35), Reflection Questions (35), Perspective Answers A and B (56, for the first 28 scenarios; the 7 Self-Empathy scenarios keep their A and B text in the Scenarios collection itself), sample AI suggestions shown to guests |
 | Convex (data people create while using the site) | User accounts, profiles, saved reflections (with the exact AI suggestion when Option C is chosen), scenarios people create, perspectives people add |
 | Framer canvas | Pages, components and their states |
 
