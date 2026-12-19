@@ -1,6 +1,6 @@
 # Empathy Journey
 
-Empathy Journey is a practice site for thinking through everyday situations with other people. A visitor reads one of 35 scenarios, compares two human perspectives (A and B), reads an AI suggestion (Option C) and, once signed in, writes their own reflection (Option D). Saved reflections appear on the visitor's User Dashboard.
+Empathy Journey is a practice site for thinking through everyday situations with other people. In this README, a user is someone who has an account and is signed in, and a guest is someone who is not. Both can read one of 35 scenarios, compare two human perspectives (A and B) and read an AI suggestion (Option C). Users can also write their own reflection (Option D), which appears on their User Dashboard.
 
 This README is for a developer who has never seen the product and needs to build it from what is here. It has two parts: the handoff specification, then an account of working with AI on this project.
 
@@ -33,7 +33,7 @@ The 35 scenarios are grouped into five categories of seven: School and Work Coll
 | User Profile | /user-profile | Personal and privacy choices |
 | Scenarios | /scenarios | Five category lists, search by title, "Create a Scenario" button |
 | Work on Scenario | /scenarios/:slug | Scenario, Options A–D, save a reflection |
-| Create a Scenario | /scenarios/create | A visitor adds their own scenario |
+| Create a Scenario | /scenarios/create | A user adds their own scenario |
 | User Dashboard | /user-dashboard | Recent reflections as Result Cards |
 | Community Discussions | /community-discussions | Anonymous perspectives on scenarios shared with the community |
 
@@ -47,7 +47,7 @@ The draft pages Community and User Accounts were removed (December 17).
 | Perspective Card | Default, selected | Perspective text from the CMS |
 | A/B Choice | None, A selected, B selected | Only one of A or B can be selected at a time |
 | OptionC (AI suggestion) | Normal (green), Loading ("Thinking of another perspective…", blue), Refusal (neutral grey), Error (pink, "Try again"), All used, Guest states | Suggestion text from the live AI, or the stored sample for guests; always labelled "AI suggestion" and framed as one possible view, not the right answer |
-| Option D (your reflection) | Signed in (text box), Guest (locked, grey, "Create an account to write your own reflection") | Text typed by the visitor |
+| Option D (your reflection) | Signed in (text box), Guest (locked, grey, "Create an account to write your own reflection") | Text typed by the user |
 | Submit Button | Default, Loading, Success, Error | Form state |
 | Result Card | Default, Hover, AI suggestion | Reflection, Scenario and time (shown as relative time, e.g. "2 days ago"), Source |
 | Prompt Suggestion | Default, Hover, Selected | Chips such as "Maybe they felt…" on Create a Scenario |
@@ -61,8 +61,8 @@ Color rules: blue for main actions, pink only for errors, neutral grey for an AI
 
 - Guests can read any scenario and see a stored sample AI suggestion.
 - Guests cannot write in Option D or save a reflection; they are invited to create an account.
-- Registered users can save reflections, which appear on their own dashboard.
-- Registered users get three live AI suggestions a day. The count is kept in the browser and shown as "2 more AI suggestions for today · resets tomorrow".
+- Users can save reflections, which appear on their own dashboard.
+- Users get three live AI suggestions a day. The count is kept in the browser and shown as "2 more AI suggestions for today · resets tomorrow".
 
 ### Convex connections
 
@@ -73,19 +73,21 @@ Framer forms send their fields to Convex HTTP routes at https://tremendous-mole-
 | /signup | Sign Up form | Creates a user account |
 | /signin | Sign In form | Signs a user in |
 | /profile | User Profile form | Saves profile and privacy choices |
-| /reflection | Work on Scenario (Options form) | Saves a visitor's reflection |
-| /scenario | Create a Scenario form | Saves a scenario a visitor creates |
+| /reflection | Work on Scenario (Options form) | Saves a user's reflection |
+| /scenario | Create a Scenario form | Saves a scenario a user creates |
+
+Community Discussions has no Framer form. Its "Write your perspective" box is part of the ScenarioFeed code component, which saves the perspective to Convex directly (see the next table).
 
 Code components read and write Convex directly:
 
 | Function | Used by | What it does |
 | --- | --- | --- |
 | ai:suggestPerspective (action) | AIOptionC component | Calls the AI model with the scenario's title, description, question and the suggestions already shown; returns a perspective, a refusal or an error |
-| reflections:listMine, scenarios:listMine, perspectives:listMine (queries) | MyActivity component (User Dashboard) | Lists the signed-in user's own records, by email |
+| reflections:listMine, scenarios:listMine, perspectives:listMine (queries) | MyActivity component (User Dashboard) | Lists the user's own records, by email |
 | profile:getMine (query) | ProfileLoader component | Fills the User Profile with saved choices |
 | scenarios:create (mutation) | LiveScenarios component | Adds a shared scenario |
-| scenarios:listShared (query) | ScenarioFeed and LiveScenarios components | Lists scenarios shared with the community, live |
-| perspectives:list (query), perspectives:add (mutation) | ScenarioFeed component | Shows and adds perspectives on shared scenarios; only signed-in members can add |
+| scenarios:listShared (query) | ScenarioFeed and LiveScenarios components (Community Discussions) | Lists scenarios shared with the community, live |
+| perspectives:list (query), perspectives:add (mutation) | ScenarioFeed component (Community Discussions) | Shows the perspectives on each shared scenario, and saves a new one when a user writes in "Write your perspective"; only users can add |
 
 ### Convex tables
 
@@ -104,7 +106,7 @@ These are things a developer would not know from looking at the screens:
 
 - Signed-in state is browser-only. The SessionOverrides code remembers in the browser whether someone has signed in, to lock or unlock Option D. It does not wait for Convex to confirm the account, so anyone could set it by hand. It is a demo signal, not security. A real build must have Convex verify the user.
 - Reflections are read by the email kept in the browser. A user sees only their own, but because that email is not verified, this is not secure.
-- The AI suggestion is live for signed-in users. Option C calls a model through the Convex action ai:suggestPerspective, so the API key stays in Convex and each suggestion has a small cost. Guests see a stored sample from the Scenarios CMS collection and do not call the model.
+- The AI suggestion is live for users. Option C calls a model through the Convex action ai:suggestPerspective, so the API key stays in Convex and each suggestion has a small cost. Guests see a stored sample from the Scenarios CMS collection and do not call the model.
 - The three-a-day limit is counted in the browser, so it can be reset by clearing the browser. A real build should count it in Convex.
 - Corrections can't be saved yet. The AI suggestion a user picks is saved word for word in reflections.aiSuggestion, but a correction note (for example, "Silence doesn't prove anger") has nowhere to go yet. A corrections table, linked to the exact AI text it answers, would fix this.
 - scenarioSlug in reflections is not filled in yet; reflections are linked by scenarioTitle.
@@ -138,7 +140,7 @@ These are things a developer would not know from looking at the screens:
 - A guest trying to write in Option D.
 - A guest pressing "Try another" on the AI suggestion (they see "Thinking…" and then an invitation to create an account).
 - The AI declining to answer (grey refusal state) and the AI request failing (pink error state).
-- A signed-in user using all three AI suggestions for the day ("All used" state).
-- An AI suggestion that misreads the situation; the visitor keeps their own view and writes it in Option D.
+- A user using all three AI suggestions for the day ("All used" state).
+- An AI suggestion that misreads the situation; the user keeps their own view and writes it in Option D.
 - Too many "create an account" invitations on one page, which felt pushy, so I reduced them.
 - Signed-in state that can be faked in the browser (see Known limits, item 1).
